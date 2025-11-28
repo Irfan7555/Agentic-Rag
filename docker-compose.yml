@@ -1,0 +1,163 @@
+version: '3.11'
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: rag-postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-raguser}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ragpass}
+      POSTGRES_DB: ${POSTGRES_DB:-ragdb}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./config/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql
+    ports:
+      - "5432:5432"
+    networks:
+      - rag-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-raguser} -d ${POSTGRES_DB:-ragdb}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  phoenix:
+    image: arizephoenix/phoenix:latest
+    container_name: rag-phoenix
+    environment:
+      PHOENIX_PORT: 6006
+      PHOENIX_GRPC_PORT: 4317
+      PHOENIX_WORKING_DIR: /phoenix
+    volumes:
+      - phoenix_data:/phoenix
+      - ./config/phoenix:/config
+    ports:
+      - "6006:6006"
+      - "4317:4317"
+    networks:
+      - rag-network
+    command: ["-m", "phoenix.server.main", "serve"]
+
+  ollama:
+    image: ollama/ollama:latest
+    container_name: ollama
+    environment:
+      - OLLAMA_HOST=0.0.0.0
+    volumes:
+      - ollama_data:/root/.ollama
+    ports:
+      - "11434:11434"
+    restart: always
+    networks:
+      - rag-network
+    # --- AUTOMATION START ---
+    # We override the default startup command to pull the model automatically
+    entrypoint: /bin/sh
+    command:
+      - "-c"
+      - |
+        ollama serve &
+      
+        pid=$!
+        sleep 5
+        
+        echo "🔴 Retrieving llama3.2 model..."
+        ollama pull llama3.2
+        echo "🟢 Model ready!"
+        
+        wait $pid
+    # --- AUTOMATION END ---
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    container_name: rag-backend
+    environment:
+      - POSTGRES_HOST=postgres
+      - POSTGRES_PORT=5432
+      - POSTGRES_USER=${POSTGRES_USER:-raguser}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-ragpass}
+      - POSTGRES_DB=${POSTGRES_DB:-ragdb}
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - REDIS_PASSWORD=
+      - OLLAMA_URL=http://ollama:11434
+      - OPENAI_API_BASE=http://ollama:11434/v1
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-NA}
+      - OPENAI_MODEL_NAME=${OPENAI_MODEL_NAME:-llama3.2}
+      - PHOENIX_URL=http://phoenix:6006
+      - PHOENIX_GRPC_URL=phoenix:4317
+      - PYTHONUNBUFFERED=1
+    volumes:
+      - ./backend:/app/backend
+      - ./documents:/app/documents
+      - ./config:/app/config
+    ports:
+      - "8000:8000"
+    networks:
+      - rag-network
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      phoenix:
+        condition: service_started
+      ollama:
+        condition: service_started
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    command: >
+      sh -c "
+        python -m backend.scripts.init_db &&
+        python -m backend.scripts.init_prompts &&
+        uvicorn backend.api.main:app --host 0.0.0.0 --port 8000 --reload
+      "
+
+  open-webui:
+    image: ghcr.io/open-webui/open-webui:main
+    container_name: open-webui
+    volumes:
+      - open-webui_data:/app/backend/data
+    ports:
+      - "3000:8080"
+    environment:
+      - OPENAI_API_BASE_URL=http://backend:8000/v1
+      - OPENAI_API_KEY=sk-dummy
+      - ENABLE_OPENAI_API=true
+      - ENABLE_OLLAMA_API=false
+      - WEBUI_NAME=Agentic RAG System
+      - ENABLE_SIGNUP=true
+      - DEFAULT_MODELS=llama3.2:latest
+    depends_on:
+      - ollama
+    restart: always
+    networks:
+      - rag-network
+
+  redis:
+    image: redis:7-alpine
+    container_name: rag-redis
+    ports:
+      - "6379:6379"
+    networks:
+      - rag-network
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  postgres_data:
+  phoenix_data:
+  open-webui_data:
+  redis_data:
+  ollama_data:
+
+networks:
+  rag-network:
+    driver: bridge

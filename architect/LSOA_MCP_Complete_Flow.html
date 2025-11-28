@@ -1,0 +1,1170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Agentic RAG System - Complete Architecture & Flow</title>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <script>mermaid.initialize({ startOnLoad: true, theme: "dark" });</script>
+  <style>
+    :root {
+      --bg: #0b1220;
+      --panel: #111c2f;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #5eead4;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 28px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    h1 {
+      margin: 0 0 12px;
+      font-size: 1.9rem;
+      color: var(--accent);
+    }
+    h2 {
+      margin-top: 40px;
+      margin-bottom: 20px;
+      color: var(--accent);
+      font-size: 1.5rem;
+      border-bottom: 2px solid var(--accent);
+      padding-bottom: 10px;
+    }
+    h3 {
+      color: var(--text);
+      font-size: 1.2rem;
+      margin-top: 20px;
+      margin-bottom: 12px;
+    }
+    p {
+      max-width: 960px;
+      line-height: 1.6;
+      color: var(--muted);
+      margin: 12px 0;
+    }
+    .mermaid {
+      margin-top: 20px;
+      background: var(--panel);
+      padding: 20px;
+      border-radius: 14px;
+      overflow-x: auto;
+      border: 1px solid #1e3a5f;
+    }
+    code {
+      background: rgba(94, 234, 212, 0.15);
+      padding: 2px 6px;
+      border-radius: 4px;
+      color: var(--accent);
+      font-family: 'Courier New', monospace;
+    }
+    ul, ol {
+      max-width: 960px;
+      line-height: 1.8;
+      color: var(--muted);
+      margin: 12px 0;
+    }
+    li { margin-bottom: 8px; }
+    li + li { margin-top: 4px; }
+    .component {
+      background: var(--panel);
+      padding: 16px;
+      border-radius: 10px;
+      border-left: 3px solid var(--accent);
+      margin: 12px 0;
+      color: var(--text);
+    }
+    .component strong {
+      color: var(--accent);
+    }
+    .info-box {
+      background: rgba(94, 234, 212, 0.1);
+      padding: 16px;
+      border-radius: 10px;
+      border: 1px solid var(--accent);
+      margin: 16px 0;
+      color: var(--text);
+    }
+    .info-box h4 {
+      color: var(--accent);
+      margin-top: 0;
+    }
+    .features {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+      margin: 20px 0;
+    }
+    .feature-card {
+      background: var(--panel);
+      padding: 16px;
+      border-radius: 10px;
+      border: 1px solid #1e3a5f;
+      color: var(--text);
+    }
+    .feature-card h4 {
+      color: var(--accent);
+      margin-top: 0;
+    }
+    .metric {
+      display: inline-block;
+      background: rgba(94, 234, 212, 0.15);
+      padding: 6px 12px;
+      border-radius: 6px;
+      margin: 4px 4px 4px 0;
+      font-size: 0.9em;
+      color: var(--accent);
+    }
+    .section-divider {
+      margin: 40px 0;
+      padding-top: 20px;
+      border-top: 2px dashed var(--accent);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 16px 0;
+      background: var(--panel);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    th {
+      background: rgba(94, 234, 212, 0.2);
+      color: var(--accent);
+      padding: 12px;
+      text-align: left;
+      font-weight: 600;
+      border-bottom: 1px solid #1e3a5f;
+    }
+    td {
+      padding: 12px;
+      color: var(--text);
+      border-bottom: 1px solid #1e3a5f;
+    }
+    tr:last-child td {
+      border-bottom: none;
+    }
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-size: 0.85em;
+      margin-right: 4px;
+      margin-bottom: 4px;
+    }
+    .badge-docker {
+      background: rgba(0, 102, 204, 0.3);
+      color: #60a5fa;
+      border: 1px solid #60a5fa;
+    }
+    .badge-database {
+      background: rgba(16, 185, 129, 0.3);
+      color: #4ade80;
+      border: 1px solid #4ade80;
+    }
+    .badge-ai {
+      background: rgba(168, 85, 247, 0.3);
+      color: #c084fc;
+      border: 1px solid #c084fc;
+    }
+    .badge-agent {
+      background: rgba(59, 130, 246, 0.3);
+      color: #93c5fd;
+      border: 1px solid #93c5fd;
+    }
+    .architecture-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin: 20px 0;
+    }
+    .arch-item {
+      background: var(--panel);
+      padding: 16px;
+      border-radius: 10px;
+      border: 1px solid #1e3a5f;
+      text-align: center;
+      color: var(--text);
+    }
+    .arch-item-title {
+      color: var(--accent);
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .arch-item-port {
+      font-size: 0.85em;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+  <h1>Agentic RAG System - Complete Architecture & Flow</h1>
+  <p>Production-ready implementation of Contextual Agentic RAG using CrewAI, LlamaIndex, PGVector, and OpenTelemetry monitoring. Complete end-to-end flow from document ingestion to agentic query processing.</p>
+
+  <!-- Docker Deployment Architecture -->
+  <h2>Docker Deployment Architecture (5 Services)</h2>
+  <p>The system runs as 5 interconnected Docker services in a unified network:</p>
+
+  <div class="architecture-grid">
+    <div class="arch-item">
+      <div class="arch-item-title"><span class="badge badge-docker">Docker</span> PostgreSQL</div>
+      <p style="font-size: 0.9em; margin: 8px 0;">pgvector/pgvector:pg16</p>
+      <div class="arch-item-port">Port 5432</div>
+    </div>
+    <div class="arch-item">
+      <div class="arch-item-title"><span class="badge badge-docker">Docker</span> Redis</div>
+      <p style="font-size: 0.9em; margin: 8px 0;">redis:7-alpine</p>
+      <div class="arch-item-port">Port 6379</div>
+    </div>
+    <div class="arch-item">
+      <div class="arch-item-title"><span class="badge badge-docker">Docker</span> Phoenix</div>
+      <p style="font-size: 0.9em; margin: 8px 0;">arizephoenix/phoenix:latest</p>
+      <div class="arch-item-port">Port 6006 & 4317</div>
+    </div>
+    <div class="arch-item">
+      <div class="arch-item-title"><span class="badge badge-docker">Docker</span> Backend</div>
+      <p style="font-size: 0.9em; margin: 8px 0;">FastAPI + Uvicorn</p>
+      <div class="arch-item-port">Port 8000</div>
+    </div>
+    <div class="arch-item">
+      <div class="arch-item-title"><span class="badge badge-docker">Docker</span> OpenWebUI</div>
+      <p style="font-size: 0.9em; margin: 8px 0;">open-webui/open-webui:main</p>
+      <div class="arch-item-port">Port 8080</div>
+    </div>
+  </div>
+
+  <!-- Complete System Flow -->
+  <h2>Complete System Flow - Overview</h2>
+  <div class="mermaid">
+  flowchart TB
+    classDef ui fill:#4f46e5,stroke:#818cf8,color:#f8fafc,stroke-width:2px;
+    classDef api fill:#1e40af,stroke:#93c5fd,color:#f8fafc,stroke-width:2px;
+    classDef index fill:#ea580c,stroke:#fdba74,color:#fff7ed,stroke-width:2px;
+    classDef rag fill:#0f766e,stroke:#5eead4,color:#ecfdf5,stroke-width:2px;
+    classDef db fill:#6d28d9,stroke:#c084fc,color:#f3e8ff,stroke-width:2px;
+    classDef agent fill:#0284c7,stroke:#7dd3fc,color:#f0f9ff,stroke-width:2px;
+    classDef obs fill:#f59e0b,stroke:#fde68a,color:#fff7ed,stroke-width:2px;
+    classDef ext fill:#dc2626,stroke:#fca5a5,color:#fef2f2,stroke-width:2px;
+
+    subgraph INPUT["Document Ingestion"]
+      DOC["Document Source\n(PDF, MD, Text)"]:::index
+    end
+
+    subgraph PROCESS["Processing Pipeline"]
+      DOCLING["Docling Processor\nOCR + Structure extraction"]:::index
+      CHUNK["Semantic Chunking\n512 tokens + 128 overlap"]:::index
+      EMBED["Embeddings Generator\nall-MiniLM-L6-v2 (384-dim)"]:::index
+    end
+
+    subgraph STORAGE["Vector Database"]
+      PG["PostgreSQL + PGVector\n17 chunks indexed\nHNSW index"]:::db
+      REDIS["Redis Cache\nConversation memory\nTTL: 3600s"]:::db
+    end
+
+    subgraph QUERY["Query Processing"]
+      CTXRAG["Contextual RAG\nQuery enhancement\nwith conversation context"]:::rag
+      RERANK["Re-Ranker\ncross-encoder ms-marco\nTop-K=5 selection"]:::rag
+      VSEARCH["Vector Search\nPGVector + HNSW\nTop-K=10 retrieval"]:::rag
+    end
+
+    subgraph AGENTS["Agent Orchestration"]
+      RESEARCH["Research Agent\nDocument search tool"]:::agent
+      QA["QA Agent\nAnswer synthesis\nCitation generation"]:::agent
+    end
+
+    subgraph LLM["LM Studio Integration"]
+      AGENTIC["POST /v1/responses\nStateful agentic endpoint\nprevious_response_id tracking"]:::ext
+    end
+
+    subgraph UI["User Interface"]
+      WEBUI["OpenWebUI\nWeb chat interface"]:::ui
+      API["Backend API\nFastAPI /chat/completions"]:::api
+    end
+
+    subgraph OBS["Observability"]
+      PHOENIX["Arize Phoenix\n11 system prompts\nOpenTelemetry traces"]:::obs
+    end
+
+    DOC --> DOCLING
+    DOCLING --> CHUNK
+    CHUNK --> EMBED
+    EMBED --> PG
+
+    WEBUI --> API
+    API --> REDIS
+    REDIS --> CTXRAG
+    CTXRAG --> VSEARCH
+    VSEARCH --> PG
+    PG --> RERANK
+    RERANK --> RESEARCH
+    RESEARCH --> QA
+    QA --> AGENTIC
+    AGENTIC --> API
+    API --> WEBUI
+    API --> PHOENIX
+    CTXRAG -.-> AGENTIC
+    QA -.-> AGENTIC
+  </div>
+
+  <!-- Document Indexing Flow -->
+  <h2>Document Indexing Flow</h2>
+  <p>Complete pipeline from raw documents to vector-indexed embeddings:</p>
+  <div class="mermaid">
+  flowchart LR
+    classDef input fill:#ea580c,stroke:#fdba74,color:#fff7ed,stroke-width:2px;
+    classDef process fill:#0f766e,stroke:#5eead4,color:#ecfdf5,stroke-width:2px;
+    classDef output fill:#6d28d9,stroke:#c084fc,color:#f3e8ff,stroke-width:2px;
+    classDef storage fill:#1e40af,stroke:#93c5fd,color:#f8fafc,stroke-width:2px;
+
+    DOC["📄 Raw Documents<br/>PDF, MD, Text"]:::input
+
+    DOCLING["🔍 Docling Processor<br/>- OCR extraction<br/>- Structure detection<br/>- Metadata extraction"]:::process
+
+    PARSED["✓ Parsed Content<br/>- Sections identified<br/>- Images extracted<br/>- Metadata tagged"]:::output
+
+    CHUNK["✂️ Semantic Chunking<br/>- 512 token size<br/>- 128 token overlap<br/>- Section-based grouping"]:::process
+
+    CHUNKS["17 Text Chunks<br/>+ Metadata<br/>+ Source attribution"]:::output
+
+    EMBED["🧠 Embedding Generation<br/>all-MiniLM-L6-v2<br/>384-dimensional vectors"]:::process
+
+    EMBED_DATA["Chunk + Embedding<br/>+ Document metadata<br/>+ Chunk position"]:::output
+
+    PG["💾 PGVector Storage<br/>- PostgreSQL 16<br/>- HNSW index (m=16)<br/>- Metadata indexed"]:::storage
+
+    READY["✅ Ready for Query<br/>Indexed & searchable"]:::output
+
+    DOC --> DOCLING --> PARSED --> CHUNK --> CHUNKS --> EMBED --> EMBED_DATA --> PG --> READY
+  </div>
+
+  <div class="info-box">
+    <h4>Indexing Details</h4>
+    <ul>
+      <li><strong>Input:</strong> Documents (PDF, Markdown, Text)</li>
+      <li><strong>Docling Processing:</strong> Advanced document parsing with OCR and structure extraction</li>
+      <li><strong>Semantic Chunking:</strong> 512 tokens with 128 token overlap for context preservation</li>
+      <li><strong>Total Chunks:</strong> 17 chunks from sample documents (AI Case Study.pdf + sample_document.md)</li>
+      <li><strong>Embeddings:</strong> 384-dimensional vectors using all-MiniLM-L6-v2</li>
+      <li><strong>Vector Index:</strong> HNSW index in PGVector for fast similarity search</li>
+    </ul>
+  </div>
+
+  <!-- Query Processing Flow -->
+  <h2>Query Processing Flow (RAG Pipeline)</h2>
+  <p>Complete flow from user query to cited response with agentic enhancement:</p>
+  <div class="mermaid">
+  flowchart TD
+    classDef user fill:#4f46e5,stroke:#818cf8,color:#f8fafc,stroke-width:2px;
+    classDef api fill:#1e40af,stroke:#93c5fd,color:#f8fafc,stroke-width:2px;
+    classDef retrieval fill:#0f766e,stroke:#5eead4,color:#ecfdf5,stroke-width:2px;
+    classDef agent fill:#0284c7,stroke:#7dd3fc,color:#f0f9ff,stroke-width:2px;
+    classDef llm fill:#c026d3,stroke:#f0abfc,color:#fdf4ff,stroke-width:2px;
+    classDef output fill:#10b981,stroke:#6ee7b7,color:#ecfdf5,stroke-width:2px;
+
+    USER["👤 User Query<br/>'What are core components?'"]:::user
+
+    API["API Endpoint<br/>POST /chat/completions"]:::api
+
+    MEM["📝 Conversation Memory<br/>Retrieve last 10 messages<br/>from Redis/PostgreSQL"]:::api
+
+    ENHANCE["🔄 Query Enhancement<br/>- Add conversation context<br/>- Expand references<br/>- Clarify intent"]:::retrieval
+
+    VSEARCH["🔍 Vector Search<br/>- PGVector similarity<br/>- Top-K=10 candidates<br/>- HNSW index"]:::retrieval
+
+    RERANK["⭐ Re-Ranking<br/>- Cross-encoder scoring<br/>- Select Top-K=5<br/>- Precision focus"]:::retrieval
+
+    CTX_CHUNK["🎯 Contextual Chunks<br/>- Document summary<br/>- Chunk context<br/>- Source metadata"]:::retrieval
+
+    RESEARCH["🔎 Research Agent<br/>- DocumentSearchTool<br/>- Pattern matching<br/>- Evidence collection"]:::agent
+
+    QA["💬 QA Agent<br/>- Answer synthesis<br/>- Citation extraction<br/>- Source linking"]:::agent
+
+    AGENTIC["🤖 LM Studio Agent<br/>POST /v1/responses<br/>previous_response_id<br/>Stateful conversation"]:::llm
+
+    CITATIONS["📎 Citation Handler<br/>- Extract [1], [2]<br/>- Link to chunks<br/>- Add metadata"]:::output
+
+    TRACE["📊 OpenTelemetry<br/>Send trace to Phoenix<br/>11 system prompts"]:::output
+
+    RESPONSE["✅ Response<br/>Content + Citations<br/>+ Metadata"]:::output
+
+    USER --> API
+    API --> MEM
+    MEM --> ENHANCE
+    ENHANCE --> VSEARCH
+    VSEARCH --> RERANK
+    RERANK --> CTX_CHUNK
+    CTX_CHUNK --> RESEARCH
+    RESEARCH --> QA
+    QA --> AGENTIC
+    AGENTIC --> CITATIONS
+    CITATIONS --> TRACE
+    TRACE --> RESPONSE
+  </div>
+
+  <div class="info-box">
+    <h4>RAG Pipeline Steps</h4>
+    <ol>
+      <li><strong>Conversation Memory:</strong> Load last 10 messages from Redis for context</li>
+      <li><strong>Query Enhancement:</strong> Contextual RAG adds conversation context via /v1/responses endpoint</li>
+      <li><strong>Vector Search:</strong> PGVector returns top-10 candidates using HNSW index</li>
+      <li><strong>Re-Ranking:</strong> Cross-encoder (ms-marco) selects top-5 most relevant chunks</li>
+      <li><strong>Contextual Chunks:</strong> Document summaries combined with chunk content</li>
+      <li><strong>Research Agent:</strong> Uses DocumentSearchTool to extract relevant information</li>
+      <li><strong>QA Agent:</strong> Synthesizes answer with automatic citations [1], [2]</li>
+      <li><strong>Agentic Endpoint:</strong> Uses /v1/responses with previous_response_id for state tracking</li>
+      <li><strong>Citation Handler:</strong> Extracts and links citations to source metadata</li>
+      <li><strong>Observability:</strong> OpenTelemetry sends traces to Phoenix with prompt tracking</li>
+    </ol>
+  </div>
+
+  <!-- Agent Orchestration -->
+  <h2>Agent Orchestration (CrewAI)</h2>
+  <p>Multi-agent system with specialized research and QA agents:</p>
+  <div class="mermaid">
+  flowchart TD
+    classDef orchestrator fill:#0284c7,stroke:#7dd3fc,color:#f0f9ff,stroke-width:2px;
+    classDef agent fill:#6d28d9,stroke:#c084fc,color:#f3e8ff,stroke-width:2px;
+    classDef tool fill:#ea580c,stroke:#fdba74,color:#fff7ed,stroke-width:2px;
+    classDef resource fill:#0f766e,stroke:#5eead4,color:#ecfdf5,stroke-width:2px;
+    classDef llm fill:#c026d3,stroke:#f0abfc,color:#fdf4ff,stroke-width:2px;
+
+    CREW["CrewAI Orchestrator<br/>Sequential Process"]:::orchestrator
+
+    RESEARCH_AGENT["🔎 Research Agent<br/>Role: Information Specialist<br/>Goal: Find relevant info"]:::agent
+
+    RESEARCH_TOOL["DocumentSearchTool<br/>- Query: enhanced question<br/>- Returns: top-K results<br/>- Evidence extraction"]:::tool
+
+    RESEARCH_RESOURCE["Vector Index<br/>(PGVector)<br/>17 indexed chunks"]:::resource
+
+    QA_AGENT["💬 QA Agent<br/>Role: Answer Specialist<br/>Goal: Synthesize response"]:::agent
+
+    QA_INPUT["Research findings +<br/>Original query +<br/>Conversation context"]:::resource
+
+    ANSWER_GEN["Answer Generation<br/>- Comprehensive response<br/>- Relevant extracts<br/>- Citation markers"]:::tool
+
+    LM_STUDIO["LM Studio (Gemma 3 4B)<br/>POST /v1/responses<br/>response_id tracking"]:::llm
+
+    FINAL["✅ Final Response<br/>- Answer text<br/>- Citation list<br/>- Source metadata"]:::agent
+
+    CREW --> RESEARCH_AGENT
+    RESEARCH_AGENT --> RESEARCH_TOOL
+    RESEARCH_TOOL --> RESEARCH_RESOURCE
+    RESEARCH_AGENT --> QA_AGENT
+    QA_AGENT --> QA_INPUT
+    QA_INPUT --> ANSWER_GEN
+    ANSWER_GEN --> LM_STUDIO
+    LM_STUDIO --> FINAL
+  </div>
+
+  <h3>Agent Specifications</h3>
+  <table>
+    <tr>
+      <th>Agent</th>
+      <th>Role</th>
+      <th>Primary Tool</th>
+      <th>Responsibility</th>
+    </tr>
+    <tr>
+      <td><strong>Research Agent</strong></td>
+      <td>Information Specialist</td>
+      <td>DocumentSearchTool</td>
+      <td>Search indexed documents, extract facts, verify evidence, provide citations</td>
+    </tr>
+    <tr>
+      <td><strong>QA Agent</strong></td>
+      <td>Answer Specialist</td>
+      <td>LM Studio API</td>
+      <td>Synthesize answers from research findings, add citations [1], [2], ensure accuracy</td>
+    </tr>
+  </table>
+
+  <!-- Agentic Behavior -->
+  <h2>Agentic Behavior via /v1/responses Endpoint</h2>
+  <p>The system implements true agentic behavior using LM Studio's <code>/v1/responses</code> endpoint with response ID chaining for stateful conversations:</p>
+
+  <div class="component">
+    <strong>Endpoint:</strong> <code>POST http://lm-studio:1234/v1/responses</code>
+  </div>
+
+  <div class="component">
+    <strong>Request Structure:</strong>
+    <pre style="color: #5eead4; margin: 8px 0; font-size: 0.9em; overflow-x: auto;">
+{
+  "query": "enhanced query with context",
+  "previous_response_id": "resp_abc123xyz",  // From previous turn
+  "context": {
+    "session_id": "session_xyz",
+    "conversation_history": [last 10 messages]
+  }
+}</pre>
+  </div>
+
+  <div class="component">
+    <strong>Response Structure:</strong>
+    <pre style="color: #5eead4; margin: 8px 0; font-size: 0.9em; overflow-x: auto;">
+{
+  "response_id": "resp_def456uvw",          // New response ID
+  "content": "Answer with citations [1]...",
+  "citations": [
+    {
+      "id": 1,
+      "chunk_id": 5,
+      "document": "AI Case Study.pdf",
+      "page": 3,
+      "relevance_score": 0.92
+    }
+  ],
+  "metadata": {
+    "processing_time_ms": 1234,
+    "model": "gemma-3-4b"
+  }
+}</pre>
+  </div>
+
+  <h3>Response ID Chaining Benefits</h3>
+  <ul>
+    <li><strong>Stateful Conversation:</strong> Each response_id links to previous context</li>
+    <li><strong>Turn History:</strong> LLM has access to full conversation flow</li>
+    <li><strong>Context Persistence:</strong> Reduces need for explicit context passing</li>
+    <li><strong>Agent Memory:</strong> Enables true multi-turn agentic behavior</li>
+    <li><strong>Session Tracking:</strong> Conversation continuity across requests</li>
+  </ul>
+
+  <div class="section-divider"></div>
+
+  <!-- Database Schema -->
+  <h2>Database Schema (PostgreSQL + PGVector)</h2>
+  <p>Complete relational schema with vector support for semantic search:</p>
+
+  <h3>rag.embeddings (17 indexed chunks)</h3>
+  <div class="info-box">
+    <table>
+      <tr>
+        <th>Column</th>
+        <th>Type</th>
+        <th>Purpose</th>
+      </tr>
+      <tr>
+        <td><code>id</code></td>
+        <td>SERIAL PRIMARY KEY</td>
+        <td>Unique chunk identifier</td>
+      </tr>
+      <tr>
+        <td><code>document_id</code></td>
+        <td>INTEGER FK</td>
+        <td>Reference to source document</td>
+      </tr>
+      <tr>
+        <td><code>chunk_id</code></td>
+        <td>INTEGER</td>
+        <td>Chunk sequence number within document</td>
+      </tr>
+      <tr>
+        <td><code>content</code></td>
+        <td>TEXT</td>
+        <td>Raw chunk text (512 tokens)</td>
+      </tr>
+      <tr>
+        <td><code>metadata</code></td>
+        <td>JSONB</td>
+        <td>Chunk metadata: section, page, source_file</td>
+      </tr>
+      <tr>
+        <td><code>embedding</code></td>
+        <td>vector(384)</td>
+        <td>all-MiniLM-L6-v2 embeddings</td>
+      </tr>
+      <tr>
+        <td><code>created_at</code></td>
+        <td>TIMESTAMP</td>
+        <td>Insertion timestamp</td>
+      </tr>
+      <tr>
+        <td><code>updated_at</code></td>
+        <td>TIMESTAMP</td>
+        <td>Last update timestamp</td>
+      </tr>
+    </table>
+  </div>
+
+  <h3>Vector Index Configuration</h3>
+  <div class="component">
+    <strong>HNSW Index:</strong> <code>CREATE INDEX embeddings_embedding_idx ON embeddings USING hnsw (embedding vector_cosine_ops) WITH (m = 16, ef_construction = 64)</code>
+  </div>
+
+  <h3>Related Tables</h3>
+  <table>
+    <tr>
+      <th>Table</th>
+      <th>Purpose</th>
+      <th>Key Fields</th>
+    </tr>
+    <tr>
+      <td><strong>documents</strong></td>
+      <td>Document metadata storage</td>
+      <td>file_path, file_name, file_type, file_size, content_hash, metadata</td>
+    </tr>
+    <tr>
+      <td><strong>conversation_memory</strong></td>
+      <td>Session-based conversation history</td>
+      <td>session_id, role (user/assistant/system), content, timestamp</td>
+    </tr>
+    <tr>
+      <td><strong>citations</strong></td>
+      <td>Citation tracking and linking</td>
+      <td>query_id, document_id, chunk_id, citation_text, relevance_score</td>
+    </tr>
+    <tr>
+      <td><strong>agent_logs</strong></td>
+      <td>Agent execution tracking</td>
+      <td>execution_id, agent_name, input_data, output_data, duration_ms, status</td>
+    </tr>
+    <tr>
+      <td><strong>evaluation_results</strong></td>
+      <td>RAGAs evaluation metrics</td>
+      <td>evaluation_id, metrics, detailed_results, aggregated_scores</td>
+    </tr>
+    <tr>
+      <td><strong>phoenix_prompts</strong></td>
+      <td>System prompt management</td>
+      <td>prompt_name, prompt_template, version, metadata</td>
+    </tr>
+    <tr>
+      <td><strong>api_logs</strong></td>
+      <td>API request/response tracking</td>
+      <td>request_id, endpoint, method, request_body, response_body, status_code</td>
+    </tr>
+  </table>
+
+  <div class="section-divider"></div>
+
+  <!-- Prompt Management -->
+  <h2>Prompt Management with Arize Phoenix (11 Prompts)</h2>
+  <p>Centralized prompt management and versioning through Phoenix integration:</p>
+
+  <table>
+    <tr>
+      <th>#</th>
+      <th>Prompt Name</th>
+      <th>Purpose</th>
+      <th>Status</th>
+    </tr>
+    <tr>
+      <td>1</td>
+      <td><code>query_enhancement</code></td>
+      <td>Add conversation context to user query for better retrieval</td>
+      <td>✅ Active</td>
+    </tr>
+    <tr>
+      <td>2</td>
+      <td><code>document_summary</code></td>
+      <td>Generate comprehensive document summaries for context</td>
+      <td>✅ Active</td>
+    </tr>
+    <tr>
+      <td>3</td>
+      <td><code>contextual_chunk</code></td>
+      <td>Create contextual representation of chunks with query relevance</td>
+      <td>✅ Active</td>
+    </tr>
+    <tr>
+      <td>4</td>
+      <td><code>research_agent</code></td>
+      <td>System prompt for Research Agent role definition</td>
+      <td>✅ Active</td>
+    </tr>
+    <tr>
+      <td>5</td>
+      <td><code>qa_agent</code></td>
+      <td>System prompt for QA Agent role definition</td>
+      <td>✅ Active</td>
+    </tr>
+    <tr>
+      <td>6</td>
+      <td><code>citation_extractor</code></td>
+      <td>Extract and format citations from agent responses</td>
+      <td>✅ Active</td>
+    </tr>
+    <tr>
+      <td>7</td>
+      <td><code>answer_synthesis</code></td>
+      <td>Synthesize final answer from research findings</td>
+      <td>✅ Active</td>
+    </tr>
+    <tr>
+      <td>8</td>
+      <td><code>conversation_context</code></td>
+      <td>Analyze and summarize conversation history</td>
+      <td>✅ Active</td>
+    </tr>
+    <tr>
+      <td>9</td>
+      <td><code>error_handling</code></td>
+      <td>Generate user-friendly error messages</td>
+      <td>✅ Active</td>
+    </tr>
+    <tr>
+      <td>10</td>
+      <td><code>system_default</code></td>
+      <td>Default system prompt for fallback scenarios</td>
+      <td>✅ Active</td>
+    </tr>
+    <tr>
+      <td>11</td>
+      <td><code>error_fallback</code></td>
+      <td>Graceful error response generation</td>
+      <td>✅ Active</td>
+    </tr>
+  </table>
+
+  <h3>Prompt Features</h3>
+  <ul>
+    <li><strong>Versioning:</strong> Each prompt has version tracking for rollback capability</li>
+    <li><strong>Metadata Storage:</strong> JSONB metadata for context and configuration</li>
+    <li><strong>Phoenix Integration:</strong> Real-time prompt monitoring and tracing</li>
+    <li><strong>OpenTelemetry:</strong> All prompt usage traced to Phoenix via gRPC:4317</li>
+    <li><strong>Template Variables:</strong> Dynamic variable substitution (e.g., {query}, {context}, {content})</li>
+  </ul>
+
+  <div class="section-divider"></div>
+
+  <!-- System Components -->
+  <h2>Core System Components</h2>
+
+  <div class="feature-card">
+    <h4>Frontend - OpenWebUI (Port 8080)</h4>
+    <p>Web-based chat interface providing intuitive user interaction with the RAG system. OpenAI-compatible API integration with custom model configuration.</p>
+    <div>
+      <span class="badge badge-docker">Docker</span>
+      <span class="badge badge-ai">Web UI</span>
+    </div>
+  </div>
+
+  <div class="feature-card">
+    <h4>Backend API - FastAPI (Port 8000)</h4>
+    <p>RESTful API implementing OpenAI-compatible endpoints (<code>/v1/models</code>, <code>/chat/completions</code>). Handles conversation management, RAG orchestration, and agent coordination.</p>
+    <div>
+      <span class="badge badge-docker">Docker</span>
+      <span class="badge badge-agent">FastAPI</span>
+    </div>
+  </div>
+
+  <div class="feature-card">
+    <h4>RAG Engine - Core Processing</h4>
+    <p>Implements Contextual Agentic RAG with query enhancement, vector search, cross-encoder re-ranking, and contextual chunk generation (Anthropic-style RAG).</p>
+    <ul style="margin: 8px 0; font-size: 0.9em;">
+      <li>Query Enhancement with conversation context</li>
+      <li>Vector Search with PGVector (top-K=10)</li>
+      <li>Cross-encoder Re-ranking (top-K=5)</li>
+      <li>Contextual Chunk Generation</li>
+    </ul>
+  </div>
+
+  <div class="feature-card">
+    <h4>PostgreSQL + PGVector (Port 5432)</h4>
+    <p>Vector database storing 17 indexed chunks with 384-dimensional embeddings. HNSW indexing for fast similarity search. Manages documents, embeddings, citations, and evaluation data.</p>
+    <div>
+      <span class="badge badge-docker">Docker</span>
+      <span class="badge badge-database">pgvector/pg16</span>
+    </div>
+  </div>
+
+  <div class="feature-card">
+    <h4>Redis Cache (Port 6379)</h4>
+    <p>High-performance cache for conversation memory. Caches last 10 messages per session with 1-hour TTL. Enables fast conversation history retrieval.</p>
+    <div>
+      <span class="badge badge-docker">Docker</span>
+      <span class="badge badge-database">redis:7-alpine</span>
+    </div>
+  </div>
+
+  <div class="feature-card">
+    <h4>CrewAI Agent Orchestration</h4>
+    <p>Sequential multi-agent system with specialized roles: Research Agent (document search, evidence collection) and QA Agent (answer synthesis, citation generation).</p>
+    <ul style="margin: 8px 0; font-size: 0.9em;">
+      <li>Research Agent: Finds relevant information with DocumentSearchTool</li>
+      <li>QA Agent: Synthesizes answers with proper citations [1], [2]</li>
+      <li>Sequential Process: Research → QA pipeline</li>
+    </ul>
+  </div>
+
+  <div class="feature-card">
+    <h4>LM Studio Integration (Port 1234)</h4>
+    <p>Gemma 3 4B LLM hosted externally. Uses <code>/v1/responses</code> agentic endpoint with <code>previous_response_id</code> tracking for stateful multi-turn conversations.</p>
+    <div>
+      <span class="badge badge-ai">Gemma 3 4B</span>
+      <span class="badge badge-agent">Agentic</span>
+    </div>
+  </div>
+
+  <div class="feature-card">
+    <h4>Arize Phoenix (Port 6006, 4317)</h4>
+    <p>Observability platform for monitoring and tracing. Manages 11 system prompts, collects OpenTelemetry traces via gRPC, provides UI for trace visualization and performance metrics.</p>
+    <ul style="margin: 8px 0; font-size: 0.9em;">
+      <li>Prompt Management: 11 system prompts with versioning</li>
+      <li>OpenTelemetry: gRPC trace collection on port 4317</li>
+      <li>Web UI: Visualization on port 6006</li>
+    </ul>
+  </div>
+
+  <div class="feature-card">
+    <h4>Document Processing - Docling</h4>
+    <p>Advanced document parser supporting PDF, Markdown, Text. Includes OCR capabilities, structure extraction, section identification, and metadata tagging.</p>
+    <ul style="margin: 8px 0; font-size: 0.9em;">
+      <li>OCR: Optical character recognition for scanned PDFs</li>
+      <li>Structure: Section and heading detection</li>
+      <li>Metadata: Page numbers, document properties</li>
+    </ul>
+  </div>
+
+  <div class="feature-card">
+    <h4>Embedding Model - all-MiniLM-L6-v2</h4>
+    <p>384-dimensional embeddings from HuggingFace. Efficient and effective for semantic similarity. All chunks embedded and stored in PGVector.</p>
+    <div>
+      <span class="badge badge-ai">384-dim</span>
+      <span class="badge badge-database">HuggingFace</span>
+    </div>
+  </div>
+
+  <div class="feature-card">
+    <h4>Re-ranker - cross-encoder/ms-marco</h4>
+    <p>Cross-encoder model for precision re-ranking. Selects top-5 most relevant chunks from initial vector search results (top-10).</p>
+    <div>
+      <span class="badge badge-ai">Cross-encoder</span>
+      <span class="badge badge-agent">Precision</span>
+    </div>
+  </div>
+
+  <div class="section-divider"></div>
+
+  <!-- Key Features -->
+  <h2>Key Features & Capabilities</h2>
+
+  <div class="features">
+    <div class="feature-card">
+      <h4>True Agentic Behavior</h4>
+      <p>Uses LM Studio's <code>/v1/responses</code> endpoint instead of <code>/chat/completions</code>. Each response includes a <code>response_id</code> for stateful conversation context across turns.</p>
+    </div>
+
+    <div class="feature-card">
+      <h4>Contextual RAG (Anthropic-style)</h4>
+      <p>Query enhancement adds conversation context automatically. Documents are summarized and chunks contextualized before embedding for improved retrieval accuracy.</p>
+    </div>
+
+    <div class="feature-card">
+      <h4>Two-Stage Retrieval</h4>
+      <p>Vector search retrieves top-10 candidates. Cross-encoder re-ranker selects top-5 for precision. Reduces noise and improves answer quality.</p>
+    </div>
+
+    <div class="feature-card">
+      <h4>Multi-Agent Orchestration</h4>
+      <p>CrewAI coordinates Research and QA agents sequentially. Each agent has specialized tools and roles for focused execution.</p>
+    </div>
+
+    <div class="feature-card">
+      <h4>Automatic Citation Generation</h4>
+      <p>Citations extracted from agent responses and automatically linked to source documents with metadata (file, page, relevance score, chunk ID).</p>
+    </div>
+
+    <div class="feature-card">
+      <h4>Conversation Memory Management</h4>
+      <p>Two-tier storage: Redis for fast access, PostgreSQL for persistence. Session-based management with configurable TTL and history limits.</p>
+    </div>
+
+    <div class="feature-card">
+      <h4>Full Observability</h4>
+      <p>OpenTelemetry integration with Phoenix. All operations traced: queries, agents, embeddings, citations. Real-time monitoring dashboard.</p>
+    </div>
+
+    <div class="feature-card">
+      <h4>Vector Semantic Search</h4>
+      <p>PGVector with HNSW indexing for fast similarity search. 384-dimensional embeddings for accurate semantic matching.</p>
+    </div>
+  </div>
+
+  <div class="section-divider"></div>
+
+  <!-- Data Flow Example -->
+  <h2>Complete Data Flow Example</h2>
+  <p><strong>User Query:</strong> <code>"What are the core components of the Agentic RAG System and how do agents interact?"</code></p>
+
+  <div class="info-box">
+    <h4>Step-by-Step Execution</h4>
+    <ol>
+      <li><strong>User Input:</strong> Question submitted in OpenWebUI</li>
+      <li><strong>API Reception:</strong> Backend receives POST /chat/completions request</li>
+      <li><strong>Session Memory:</strong> Retrieve last 10 conversation messages from Redis</li>
+      <li><strong>Query Enhancement:</strong> Contextual RAG enhances query with conversation context via /v1/responses</li>
+      <li><strong>Enhanced Query:</strong> "Explain the architecture of the Agentic RAG System including vector database, agents, and component interactions..."</li>
+      <li><strong>Vector Search:</strong> Query embedded, PGVector searches 17 chunks, returns top-10 matches</li>
+      <li><strong>Re-ranking:</strong> Cross-encoder scores top-10, selects top-5 most relevant</li>
+      <li><strong>Document Context:</strong> Generate summaries and contextual representations of top-5 chunks</li>
+      <li><strong>Research Agent:</strong> Uses DocumentSearchTool to search and extract key information</li>
+      <li><strong>Finding Aggregation:</strong> Research Agent collects facts, quotes, and evidence</li>
+      <li><strong>QA Agent:</strong> Receives research findings and conversation context</li>
+      <li><strong>Answer Synthesis:</strong> Generates comprehensive answer with citation markers [1], [2], [3]</li>
+      <li><strong>Agentic Processing:</strong> QA Agent calls /v1/responses with previous_response_id for refinement</li>
+      <li><strong>Citation Extraction:</strong> CitationHandler extracts [1], [2], [3] and links to source chunks</li>
+      <li><strong>Response Storage:</strong> Store query, response, citations in PostgreSQL</li>
+      <li><strong>Redis Cache:</strong> Store conversation turn in Redis with 1-hour TTL</li>
+      <li><strong>Observability:</strong> OpenTelemetry sends execution trace to Phoenix</li>
+      <li><strong>Response Return:</strong> Send answer + citations + metadata to OpenWebUI</li>
+    </ol>
+  </div>
+
+  <!-- Performance Metrics -->
+  <h2>Performance Characteristics</h2>
+
+  <table>
+    <tr>
+      <th>Metric</th>
+      <th>Value</th>
+      <th>Notes</th>
+    </tr>
+    <tr>
+      <td>Indexed Documents</td>
+      <td>2 documents</td>
+      <td>AI Case Study.pdf + sample_document.md</td>
+    </tr>
+    <tr>
+      <td>Total Chunks</td>
+      <td>17 chunks</td>
+      <td>512 tokens each with 128 token overlap</td>
+    </tr>
+    <tr>
+      <td>Embedding Dimension</td>
+      <td>384-dim</td>
+      <td>all-MiniLM-L6-v2 model</td>
+    </tr>
+    <tr>
+      <td>Vector Index Type</td>
+      <td>HNSW</td>
+      <td>m=16, ef_construction=64 for fast search</td>
+    </tr>
+    <tr>
+      <td>Initial Retrieval</td>
+      <td>Top-K=10</td>
+      <td>Vector search candidates</td>
+    </tr>
+    <tr>
+      <td>Final Selection</td>
+      <td>Top-K=5</td>
+      <td>After cross-encoder re-ranking</td>
+    </tr>
+    <tr>
+      <td>Conversation History</td>
+      <td>Last 10 messages</td>
+      <td>Cached in Redis with 1-hour TTL</td>
+    </tr>
+    <tr>
+      <td>System Prompts</td>
+      <td>11 prompts</td>
+      <td>Managed and versioned in Phoenix</td>
+    </tr>
+    <tr>
+      <td>LLM Model</td>
+      <td>Gemma 3 4B</td>
+      <td>Via LM Studio agentic endpoint</td>
+    </tr>
+    <tr>
+      <td>Agent Types</td>
+      <td>2 agents</td>
+      <td>Research Agent + QA Agent</td>
+    </tr>
+  </table>
+
+  <div class="section-divider"></div>
+
+  <!-- Technology Stack -->
+  <h2>Complete Technology Stack</h2>
+
+  <h3>Frontend</h3>
+  <ul>
+    <li><strong>OpenWebUI:</strong> ghcr.io/open-webui/open-webui:main (Docker)</li>
+    <li><strong>API Integration:</strong> OpenAI-compatible endpoints</li>
+  </ul>
+
+  <h3>Backend</h3>
+  <ul>
+    <li><strong>Framework:</strong> FastAPI with Uvicorn</li>
+    <li><strong>Async:</strong> AsyncIO for concurrent request handling</li>
+    <li><strong>RAG Framework:</strong> LlamaIndex with PGVector integration</li>
+  </ul>
+
+  <h3>AI & ML Models</h3>
+  <ul>
+    <li><strong>LLM:</strong> Gemma 3 4B via LM Studio (/v1/responses endpoint)</li>
+    <li><strong>Embeddings:</strong> all-MiniLM-L6-v2 (384-dimensional, HuggingFace)</li>
+    <li><strong>Re-ranker:</strong> cross-encoder/ms-marco-MiniLM-L-6-v2</li>
+    <li><strong>Agent Framework:</strong> CrewAI with LangChain ChatOpenAI wrapper</li>
+  </ul>
+
+  <h3>Database & Storage</h3>
+  <ul>
+    <li><strong>Vector Database:</strong> PostgreSQL 16 + PGVector extension</li>
+    <li><strong>Cache:</strong> Redis 7-alpine</li>
+    <li><strong>Indexing:</strong> HNSW vector index in PGVector</li>
+  </ul>
+
+  <h3>Document Processing</h3>
+  <ul>
+    <li><strong>Parser:</strong> Docling with OCR support</li>
+    <li><strong>Chunking:</strong> LlamaIndex SentenceSplitter (512 tokens, 128 overlap)</li>
+  </ul>
+
+  <h3>Observability & Monitoring</h3>
+  <ul>
+    <li><strong>Platform:</strong> Arize Phoenix</li>
+    <li><strong>Tracing:</strong> OpenTelemetry with gRPC exporter (port 4317)</li>
+    <li><strong>Prompt Management:</strong> Phoenix prompt registry (11 system prompts)</li>
+  </ul>
+
+  <h3>Evaluation</h3>
+  <ul>
+    <li><strong>Framework:</strong> RAGAs (Retrieval Augmented Generation Assessment)</li>
+    <li><strong>Metrics:</strong> Faithfulness, Answer Relevancy, Context Precision, Context Recall, BLEU, METEOR</li>
+  </ul>
+
+  <div class="section-divider"></div>
+
+  <!-- System Status -->
+  <h2>System Status & Implementation Status</h2>
+
+  <h3>Core Components</h3>
+  <ul>
+    <li><span class="metric">✅</span> All 5 Docker services operational and healthy</li>
+    <li><span class="metric">✅</span> PostgreSQL with PGVector extension running on port 5432</li>
+    <li><span class="metric">✅</span> Redis cache operational on port 6379</li>
+    <li><span class="metric">✅</span> FastAPI backend healthy on port 8000</li>
+    <li><span class="metric">✅</span> OpenWebUI accessible on port 8080</li>
+    <li><span class="metric">✅</span> Arize Phoenix operational on port 6006</li>
+  </ul>
+
+  <h3>Data & Indexing</h3>
+  <ul>
+    <li><span class="metric">✅</span> 2 documents indexed (AI Case Study.pdf + sample_document.md)</li>
+    <li><span class="metric">✅</span> 17 chunks created and embedded</li>
+    <li><span class="metric">✅</span> 384-dimensional embeddings stored in PGVector</li>
+    <li><span class="metric">✅</span> HNSW index created for fast similarity search</li>
+    <li><span class="metric">✅</span> Document metadata and citations indexed</li>
+  </ul>
+
+  <h3>RAG Pipeline</h3>
+  <ul>
+    <li><span class="metric">✅</span> Contextual RAG with query enhancement working</li>
+    <li><span class="metric">✅</span> Vector search with top-K=10 retrieval operational</li>
+    <li><span class="metric">✅</span> Cross-encoder re-ranking to top-K=5 functional</li>
+    <li><span class="metric">✅</span> Conversation memory in Redis and PostgreSQL operational</li>
+    <li><span class="metric">✅</span> Citation extraction and linking working</li>
+  </ul>
+
+  <h3>Agent System</h3>
+  <ul>
+    <li><span class="metric">✅</span> CrewAI orchestration framework integrated</li>
+    <li><span class="metric">✅</span> Research Agent with DocumentSearchTool active</li>
+    <li><span class="metric">✅</span> QA Agent with answer synthesis operational</li>
+    <li><span class="metric">✅</span> Sequential agent process working</li>
+    <li><span class="metric">✅</span> Agent logging to PostgreSQL functional</li>
+  </ul>
+
+  <h3>LM Studio Integration</h3>
+  <ul>
+    <li><span class="metric">✅</span> /v1/responses endpoint accessible</li>
+    <li><span class="metric">✅</span> previous_response_id tracking functional</li>
+    <li><span class="metric">✅</span> Stateful conversation context working</li>
+    <li><span class="metric">✅</span> Gemma 3 4B model responding correctly</li>
+  </ul>
+
+  <h3>Observability</h3>
+  <ul>
+    <li><span class="metric">✅</span> Phoenix running and accessible (port 6006)</li>
+    <li><span class="metric">✅</span> OpenTelemetry gRPC collector active (port 4317)</li>
+    <li><span class="metric">✅</span> 11 system prompts initialized and versioned</li>
+    <li><span class="metric">✅</span> Trace collection from backend working</li>
+    <li><span class="metric">✅</span> Agent execution logging functional</li>
+  </ul>
+
+  <div class="section-divider"></div>
+
+  <!-- Architecture Diagram -->
+  <h2>System Architecture Diagram</h2>
+  <div class="mermaid">
+  graph TB
+    classDef docker fill:#1e3a5f,stroke:#3b82f6,color:#f0f9ff,stroke-width:2px;
+    classDef process fill:#0f3460,stroke:#5eead4,color:#ecfdf5,stroke-width:2px;
+    classDef model fill:#2d1b4e,stroke:#c084fc,color:#f3e8ff,stroke-width:2px;
+
+    subgraph EXTERNAL["External Services"]
+      LMS["LM Studio<br/>(Gemma 3 4B)<br/>Port 1234"]:::model
+    end
+
+    subgraph DOCKER["Docker Network (rag-network)"]
+      subgraph FRONTEND["Frontend Tier"]
+        WEB["OpenWebUI<br/>Port 8080"]:::docker
+      end
+
+      subgraph APP["Application Tier"]
+        BACK["FastAPI Backend<br/>Port 8000"]:::docker
+        RAG["RAG Engine<br/>(LlamaIndex)"]:::process
+        AGENT["CrewAI<br/>Orchestrator"]:::process
+      end
+
+      subgraph DATA["Data & Cache Tier"]
+        PG["PostgreSQL 16<br/>+ PGVector<br/>Port 5432"]:::docker
+        REDIS["Redis Cache<br/>Port 6379"]:::docker
+      end
+
+      subgraph OBS["Observability Tier"]
+        PHOENIX["Arize Phoenix<br/>Port 6006/4317"]:::docker
+      end
+    end
+
+    WEB -->|OpenAI API| BACK
+    BACK --> RAG
+    BACK --> AGENT
+    RAG -->|Vector Search| PG
+    BACK -->|Session Memory| REDIS
+    AGENT --> RAG
+    BACK --> PHOENIX
+    RAG --> LMS
+    AGENT --> LMS
+    PG -->|OTel Traces| PHOENIX
+  </div>
+
+  <div class="info-box">
+    <h4>Network Architecture</h4>
+    <p>All Docker services run on a single <code>rag-network</code> bridge network for inter-service communication. LM Studio runs on the host machine (port 1234) and is accessible to Docker services via <code>host.docker.internal</code>.</p>
+  </div>
+
+  <hr style="border: 1px dashed var(--accent); margin: 40px 0;">
+
+  <h2>Production Readiness Checklist</h2>
+  <ul>
+    <li><span class="metric">✅</span> All 10 PDF baseline requirements implemented</li>
+    <li><span class="metric">✅</span> 17 chunks indexed with semantic embeddings</li>
+    <li><span class="metric">✅</span> /v1/responses agentic endpoint working with response_id chaining</li>
+    <li><span class="metric">✅</span> Backend API fully functional (database + LM Studio connected)</li>
+    <li><span class="metric">✅</span> OpenWebUI accessible and operational</li>
+    <li><span class="metric">✅</span> Phoenix observability running with 11 system prompts</li>
+    <li><span class="metric">✅</span> All Docker services healthy and communicating</li>
+    <li><span class="metric">✅</span> Conversation memory cached and persistent</li>
+    <li><span class="metric">✅</span> Citation generation and linking working</li>
+    <li><span class="metric">✅</span> OpenTelemetry tracing to Phoenix functional</li>
+    <li><span class="metric">✅</span> RAGAs evaluation framework integrated</li>
+    <li><span class="metric">✅</span> Multi-agent orchestration operational</li>
+  </ul>
+
+  <hr style="border: 1px dashed var(--accent); margin: 40px 0;">
+
+  <p style="text-align: center; color: var(--muted); margin-top: 40px; font-size: 0.9em;">
+    <strong>Agentic RAG System - Complete Architecture Documentation</strong><br>
+    Production-Ready Implementation with CrewAI, LlamaIndex, PGVector, and Phoenix Observability<br>
+    All Docker services operational and integrated
+  </p>
+
+</body>
+</html>

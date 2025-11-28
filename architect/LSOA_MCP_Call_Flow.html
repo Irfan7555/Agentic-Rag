@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Agentic RAG System - Complete Call Flow</title>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <script>mermaid.initialize({ startOnLoad: true, theme: "dark" });</script>
+  <style>
+    :root {
+      --bg: #0b1220;
+      --panel: #111c2f;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 28px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    h1 {
+      margin: 0 0 12px;
+      font-size: 1.9rem;
+    }
+    p {
+      max-width: 960px;
+      line-height: 1.6;
+      color: var(--muted);
+    }
+    .mermaid {
+      margin-top: 20px;
+      background: var(--panel);
+      padding: 16px;
+      border-radius: 14px;
+      overflow-x: auto;
+    }
+    code {
+      background: rgba(148, 163, 184, 0.18);
+      padding: 2px 6px;
+      border-radius: 4px;
+      color: var(--text);
+    }
+    h2 {
+      margin-top: 32px;
+      color: var(--text);
+    }
+    ul {
+      max-width: 960px;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+    li + li { margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <h1>Agentic RAG System - Complete Call Flow</h1>
+  <p>
+    Scenario: <code>"What are the core components of the Agentic RAG System?"</code>
+    This diagram shows how a user query flows through OpenWebUI, Backend API, RAG Engine,
+    Vector Search, Agent Orchestration, LM Studio (agentic /v1/responses endpoint),
+    and back with cited responses.
+  </p>
+  <div class="mermaid">
+  flowchart TB
+    classDef ui fill:#4f46e5,stroke:#818cf8,color:#f8fafc,stroke-width:2px;
+    classDef api fill:#1e40af,stroke:#93c5fd,color:#f8fafc,stroke-width:2px;
+    classDef rag fill:#ea580c,stroke:#fdba74,color:#fff7ed,stroke-width:2px;
+    classDef db fill:#0f766e,stroke:#5eead4,color:#ecfdf5,stroke-width:2px;
+    classDef llm fill:#c026d3,stroke:#f0abfc,color:#fdf4ff,stroke-width:2px;
+    classDef agent fill:#0284c7,stroke:#7dd3fc,color:#f0f9ff,stroke-width:2px;
+    classDef obs fill:#f59e0b,stroke:#fde68a,color:#fff7ed,stroke-width:2px;
+
+    subgraph FRONTEND["Frontend - OpenWebUI (Port 8080)"]
+      USER["User Query:\n'What are core components?'"]:::ui
+      UI["OpenWebUI Interface"]:::ui
+    end
+
+    subgraph API["Backend API - FastAPI (Port 8000)"]
+      MODELS["GET /v1/models\nReturns: gemma-3-4b"]:::api
+      CHAT["POST /chat/completions\nOpenAI-compatible endpoint"]:::api
+      MEM_GET["Get Conversation Memory\nLast 10 messages from session"]:::db
+    end
+
+    subgraph RAG["RAG Engine - Core Processing"]
+      CTX["Contextual RAG\nQuery Enhancement\nwith conversation context"]:::rag
+      VSEARCH["Vector Search\nPGVector similarity search\nTop-K=10 chunks"]:::db
+      RERANK["Re-Ranking\nCross-encoder ms-marco\nTop-K=5 best matches"]:::rag
+      CCHUNK["Contextual Chunks\nDocument summaries +\nChunk contextualization"]:::rag
+    end
+
+    subgraph AGENTS["CrewAI Agent Orchestration"]
+      RESEARCH["Research Agent\nTool: DocumentSearchTool\nFinds relevant information"]:::agent
+      QA["QA Agent\nSynthesizes answer\nAdds citations [1], [2]"]:::agent
+    end
+
+    subgraph LLM["LM Studio - Gemma 3 4B (Port 1234)"]
+      AGENTIC["POST /v1/responses\nwith previous_response_id\nStateful conversation"]:::llm
+      RESP_ID["Response ID Tracking\nsession_id → response_id\nEnables multi-turn context"]:::llm
+    end
+
+    subgraph STORAGE["Data Layer"]
+      PG["PostgreSQL + PGVector\n17 chunks indexed\nRAG schema"]:::db
+      REDIS["Redis Cache\nConversation memory\nTTL: 3600s"]:::db
+      EMBED["Embeddings\nall-MiniLM-L6-v2\n384 dimensions"]:::db
+    end
+
+    subgraph OBSERVABILITY["Observability - Phoenix (Port 6006)"]
+      PHOENIX["Arize Phoenix UI\nTraces & Prompts"]:::obs
+      OTLP["OpenTelemetry Exporter\ngRPC Port 4317"]:::obs
+      PROMPTS["11 System Prompts\nquery_enhancement, research_agent\nqa_agent, etc."]:::obs
+    end
+
+    USER --> UI
+    UI --> MODELS
+    UI --> CHAT
+    CHAT --> MEM_GET
+    MEM_GET --> REDIS
+    MEM_GET --> CTX
+    CTX --> AGENTIC
+    AGENTIC --> RESP_ID
+    RESP_ID --> CTX
+    CTX --> VSEARCH
+    VSEARCH --> PG
+    VSEARCH --> EMBED
+    PG --> RERANK
+    RERANK --> CCHUNK
+    CCHUNK --> AGENTIC
+    CCHUNK --> RESEARCH
+    RESEARCH --> PG
+    RESEARCH --> QA
+    QA --> AGENTIC
+    QA --> CHAT
+    CHAT --> REDIS
+    CHAT --> UI
+    CHAT --> OTLP
+    OTLP --> PHOENIX
+    PHOENIX --> PROMPTS
+  </div>
+
+  <h2>System Components</h2>
+  <ul>
+    <li>
+      <strong>OpenWebUI (Port 8080)</strong> - Web-based chat interface providing user interaction.
+      Communicates with backend via OpenAI-compatible API.
+    </li>
+    <li>
+      <strong>Backend API (Port 8000)</strong> - FastAPI application exposing /v1/models and
+      /chat/completions endpoints for OpenWebUI integration.
+    </li>
+    <li>
+      <strong>RAG Engine</strong> - Orchestrates contextual retrieval with query enhancement,
+      vector search, cross-encoder re-ranking, and contextual chunk generation.
+    </li>
+    <li>
+      <strong>PostgreSQL + PGVector</strong> - Vector database storing 17 indexed chunks with
+      384-dimensional embeddings. Uses HNSW indexing for fast similarity search.
+    </li>
+    <li>
+      <strong>Redis Cache</strong> - Caches conversation memory for fast retrieval with 1-hour TTL.
+    </li>
+    <li>
+      <strong>CrewAI Agents</strong> - Research Agent finds documents using vector search.
+      QA Agent synthesizes answers with proper citations [1], [2].
+    </li>
+    <li>
+      <strong>LM Studio (Port 1234)</strong> - Gemma 3 4B model hosted externally. Uses
+      <code>/v1/responses</code> agentic endpoint with <code>previous_response_id</code> tracking
+      for true multi-turn stateful conversations.
+    </li>
+    <li>
+      <strong>Arize Phoenix (Port 6006)</strong> - Observability platform providing:
+      <ul>
+        <li>11 system prompts (initialized and retrieved)</li>
+        <li>OpenTelemetry trace collection via gRPC:4317</li>
+        <li>UI for viewing traces, spans, and performance metrics</li>
+      </ul>
+    </li>
+  </ul>
+
+  <h2>Key Features</h2>
+  <ul>
+    <li>
+      <strong>True Agentic Behavior</strong> - Uses LM Studio's <code>/v1/responses</code> endpoint
+      instead of <code>/chat/completions</code>. Each response includes a <code>response_id</code>
+      which is sent as <code>previous_response_id</code> in subsequent turns, enabling stateful
+      conversation context.
+    </li>
+    <li>
+      <strong>Contextual RAG (Anthropic-style)</strong> - Query enhancement adds conversation context.
+      Documents are summarized and chunks are contextualized before embedding for improved retrieval.
+    </li>
+    <li>
+      <strong>Two-Stage Retrieval</strong> - Initial vector search retrieves top-10 candidates.
+      Cross-encoder re-ranker selects top-5 most relevant chunks for precision.
+    </li>
+    <li>
+      <strong>Multi-Agent Orchestration</strong> - CrewAI coordinates Research and QA agents
+      working sequentially with specialized tools.
+    </li>
+    <li>
+      <strong>Automatic Citations</strong> - Citations extracted from agent responses and linked
+      to source documents with metadata (file, page, relevance score).
+    </li>
+    <li>
+      <strong>Conversation Memory</strong> - Two-tier storage (PostgreSQL + Redis) maintains
+      conversation history with session management.
+    </li>
+  </ul>
+
+  <h2>Data Flow Example</h2>
+  <ol>
+    <li>User asks: "What are the core components?" in OpenWebUI</li>
+    <li>OpenWebUI sends POST to /chat/completions</li>
+    <li>Backend retrieves last 10 conversation messages from Redis/PostgreSQL</li>
+    <li>Contextual RAG enhances query using /v1/responses with session tracking</li>
+    <li>Enhanced query: "Explain the core components of the Agentic RAG System including document processing, vector search, and agent orchestration"</li>
+    <li>Vector search finds top-10 chunks from PGVector (384-dim embeddings)</li>
+    <li>Cross-encoder re-ranks to top-5 most relevant chunks</li>
+    <li>Document summaries generated via /v1/responses</li>
+    <li>Contextual chunks created combining summaries + original content</li>
+    <li>Research Agent searches documents and identifies key information</li>
+    <li>QA Agent synthesizes answer with citations [1], [2]</li>
+    <li>Citations extracted and linked to source metadata</li>
+    <li>Response stored in conversation memory</li>
+    <li>OpenTelemetry sends trace to Phoenix</li>
+    <li>Response returned to OpenWebUI with content + citations</li>
+  </ol>
+
+  <h2>Technology Stack</h2>
+  <ul>
+    <li><strong>Frontend</strong>: OpenWebUI (Docker - ghcr.io/open-webui/open-webui:main)</li>
+    <li><strong>Backend</strong>: FastAPI with Uvicorn</li>
+    <li><strong>LLM</strong>: Gemma 3 4B via LM Studio (/v1/responses endpoint)</li>
+    <li><strong>Vector DB</strong>: PostgreSQL 16 + PGVector extension</li>
+    <li><strong>Embeddings</strong>: all-MiniLM-L6-v2 (HuggingFace, 384-dim)</li>
+    <li><strong>Re-ranker</strong>: cross-encoder/ms-marco-MiniLM-L-6-v2</li>
+    <li><strong>Agents</strong>: CrewAI with LangChain ChatOpenAI wrapper</li>
+    <li><strong>Cache</strong>: Redis 7-alpine</li>
+    <li><strong>Observability</strong>: Arize Phoenix with OpenTelemetry</li>
+    <li><strong>Document Processing</strong>: Docling with OCR support</li>
+    <li><strong>Evaluation</strong>: RAGAs framework (6 metrics)</li>
+  </ul>
+
+  <h2>Current Status</h2>
+  <ul>
+    <li>All 10 PDF baseline requirements implemented</li>
+    <li>17 chunks indexed (AI Case Study.pdf + sample_document.md)</li>
+    <li>/v1/responses endpoint working with previous_response_id tracking</li>
+    <li>Backend API healthy (database + LM Studio connected)</li>
+    <li>OpenWebUI running on port 8080</li>
+    <li>Phoenix running on port 6006</li>
+    <li>All Docker services operational</li>
+  </ul>
+</body>
+</html>

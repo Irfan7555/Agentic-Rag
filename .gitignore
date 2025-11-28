@@ -1,0 +1,98 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+*.egg-info/
+dist/
+build/
+
+# Virtual Environment
+.venv/
+.env
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Logs
+logs/
+*.log
+
+# Database
+*.db
+*.sqlite
+*.sqlite3
+
+# Model files
+models/
+*.bin
+*.pt
+*.pth
+*.onnx
+*.pkl
+
+# Data files
+documents/
+uploads/
+outputs/
+evaluation_results/
+
+# Docker
+*.pid
+docker-compose.override.yml
+
+# Cache
+.cache/
+*.cache
+redis_data/
+postgres_data/
+phoenix_data/
+openwebui_data/
+
+# Config
+config/prompts.json
+config/config.local.yml
+
+# Jupyter
+.ipynb_checkpoints/
+*.ipynb
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+*.cover
+.hypothesis/
+
+# Security
+*.key
+*.pem
+*.crt
+*.p12
+secrets/
+
+# OS
+Thumbs.db
+desktop.ini
+
+# Backup files
+*.bak
+*.backup
+*.old
+
+# Temporary files
+*.tmp
+*.temp
+/tmp/

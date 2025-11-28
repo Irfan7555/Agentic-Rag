@@ -1,0 +1,50 @@
+# Arize Phoenix Configuration
+# This file configures Phoenix for local development and tracing
+
+server:
+  host: "0.0.0.0"
+  port: 6006
+  enable_grpc: true
+  grpc_port: 4317
+
+tracing:
+  enabled: true
+  otlp_enabled: true
+  # OTLP gRPC endpoint for OpenTelemetry
+  otlp_grpc_endpoint: "0.0.0.0:4317"
+  # OTLP HTTP endpoint
+  otlp_http_endpoint: "0.0.0.0:6006/v1/traces"
+
+storage:
+  # Local storage for traces and spans
+  type: "local"
+  path: "/phoenix/data"
+
+prompts:
+  # Prompt storage configuration
+  storage_type: "local"
+  local_path: "/config/prompts"
+
+logging:
+  level: "INFO"
+  format: "json"
+
+# Feature flags
+features:
+  enable_prompt_management: true
+  enable_tracing: true
+  enable_evaluation: true
+
+# Model configuration
+models:
+  default_provider: "lm_studio"
+  providers:
+    lm_studio:
+      base_url: "http://192.168.181.101:1234"
+      default_model: "gemma-3-4b"
+
+# Retention policies
+retention:
+  traces_days: 30
+  prompts_days: 90
+  evaluations_days: 60

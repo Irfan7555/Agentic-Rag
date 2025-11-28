@@ -1,0 +1,77 @@
+{
+  "version": "1.0.0",
+  "application": {
+    "name": "Agentic RAG System",
+    "description": "Enterprise-grade RAG system with multi-agent orchestration",
+    "theme": "dark",
+    "logo_url": ""
+  },
+  "models": {
+    "default_model": "gemma-3-4b",
+    "available_models": [
+      {
+        "id": "gemma-3-4b",
+        "name": "Gemma 3 4B (LM Studio)",
+        "description": "Fast and efficient model for RAG applications",
+        "context_length": 128064,
+        "provider": "lm_studio"
+      }
+    ]
+  },
+  "chat": {
+    "enable_citations": true,
+    "show_metadata": true,
+    "enable_conversation_memory": true,
+    "max_conversation_length": 50,
+    "streaming": false,
+    "temperature": 0.7,
+    "max_tokens": 2048,
+    "top_k_retrieval": 10
+  },
+  "features": {
+    "enable_document_upload": true,
+    "enable_web_search": false,
+    "enable_code_interpreter": false,
+    "enable_image_generation": false,
+    "enable_voice_input": false,
+    "enable_markdown_rendering": true,
+    "enable_latex_rendering": true
+  },
+  "rag": {
+    "enabled": true,
+    "chunk_size": 512,
+    "chunk_overlap": 128,
+    "top_k": 5,
+    "similarity_threshold": 0.7,
+    "reranking_enabled": true,
+    "contextual_rag_enabled": true
+  },
+  "backend": {
+    "api_base_url": "http://backend:8000",
+    "api_key": "sk-dummy",
+    "timeout_seconds": 120
+  },
+  "ui": {
+    "show_citations": true,
+    "show_sources": true,
+    "show_confidence_scores": true,
+    "enable_dark_mode": true,
+    "default_language": "en"
+  },
+  "agents": {
+    "enabled": true,
+    "research_agent": {
+      "enabled": true,
+      "tools": ["document_search", "context_analysis"]
+    },
+    "qa_agent": {
+      "enabled": true,
+      "citation_style": "numbered"
+    }
+  },
+  "observability": {
+    "phoenix_url": "http://phoenix:6006",
+    "enable_tracing": true,
+    "enable_metrics": true
+  }
+}

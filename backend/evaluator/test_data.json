@@ -1,0 +1,92 @@
+[
+  {
+    "query": "What is the main purpose of the Agentic RAG system?",
+    "expected_answer": "The Agentic RAG system combines retrieval-augmented generation with agent orchestration to provide accurate, contextual answers from a knowledge base. It uses OpenWebUI as the frontend, integrates multiple open-source tools including LlamaIndex, CrewAI, and Arize Phoenix, and employs contextual chunking with citation handling for reliable information retrieval.",
+    "reference_contexts": [
+      "The system implements an agentic RAG system with OpenWebUI as the frontend",
+      "The system uses 100% opensource components",
+      "It includes observability, management and evaluation capabilities"
+    ]
+  },
+  {
+    "query": "How does the system handle document indexing?",
+    "expected_answer": "The system uses Docling for document processing, which handles multiple formats including PDF, DOCX, and HTML. Documents are processed through a semantic chunking strategy with configurable chunk sizes (default 512 tokens) and overlap (default 128 tokens). The chunks are then embedded using the all-MiniLM-L6-v2 model and stored in PostgreSQL with PGVector for efficient similarity search.",
+    "reference_contexts": [
+      "Docling is used for document processing",
+      "LlamaIndex with PGVector/PostgreSQL handles RAG methodology",
+      "Semantic chunking with configurable size and overlap"
+    ]
+  },
+  {
+    "query": "What are the key components of the architecture?",
+    "expected_answer": "The architecture consists of: 1) OpenWebUI as the frontend interface, 2) FastAPI backend exposing REST endpoints, 3) LM Studio running Gemma 3 4B model for LLM capabilities, 4) CrewAI for agent orchestration with research and QA agents, 5) PostgreSQL with PGVector for vector storage, 6) Arize Phoenix for observability and prompt management, 7) Redis for caching conversation memory, and 8) RAGAs for system evaluation.",
+    "reference_contexts": [
+      "OpenWebUI for frontend, FastAPI for backend",
+      "CrewAI for agent orchestration",
+      "Arize Phoenix for observability",
+      "PostgreSQL with PGVector for storage"
+    ]
+  },
+  {
+    "query": "How does the Contextual Agentic RAG work?",
+    "expected_answer": "The Contextual Agentic RAG (Anthropic-style) enhances retrieval by: 1) Enhancing queries with conversation context, 2) Creating contextual representations of chunks that include document-level context, 3) Using cross-encoder models for re-ranking retrieved documents, 4) Generating contextual embeddings that consider both the query and document summary, and 5) Maintaining conversation memory for context-aware responses.",
+    "reference_contexts": [
+      "Contextual Agentic RAG (Anthropic-style) for embeddings/LLM/Re-ranking",
+      "Query enhancement with context",
+      "Contextual chunk generation"
+    ]
+  },
+  {
+    "query": "What evaluation metrics does the system use?",
+    "expected_answer": "The system uses RAGAs framework for evaluation with the following metrics: 1) Answer Relevancy - measures how well the answer addresses the query, 2) Context Precision - evaluates the ranking of retrieved contexts, 3) Context Recall - measures coverage of ground truth, 4) Faithfulness - checks if the answer is grounded in retrieved contexts, 5) Answer Correctness - compares with expected answers, and 6) Answer Similarity - semantic similarity between generated and expected answers.",
+    "reference_contexts": [
+      "RAGAs for evaluation of Agentic RAG application",
+      "Multiple metrics including relevancy, precision, recall, and faithfulness"
+    ]
+  },
+  {
+    "query": "How does the agent orchestration work with CrewAI?",
+    "expected_answer": "CrewAI orchestrates two specialized agents: 1) Research Agent - responsible for document retrieval and analysis, finding relevant information from the knowledge base, 2) QA Agent - synthesizes information and generates answers with proper citations. The agents work sequentially, with the research agent first gathering relevant information, which is then processed by the QA agent to create a coherent, cited response. Both agents use the configured prompts from Arize Phoenix.",
+    "reference_contexts": [
+      "CrewAI for agent orchestration framework",
+      "Research and QA agents work together",
+      "Sequential processing with delegation"
+    ]
+  },
+  {
+    "query": "What observability features does Arize Phoenix provide?",
+    "expected_answer": "Arize Phoenix provides comprehensive observability through: 1) Prompt lifecycle management - storing, versioning, and retrieving prompts, 2) Request tracing - tracking all API calls and agent executions with OpenTelemetry, 3) Performance monitoring - measuring latencies and token usage, 4) Debug interface - viewing traces and debugging issues, and 5) Event logging - capturing indexing, completions, and evaluation events for analysis.",
+    "reference_contexts": [
+      "Arize Phoenix for prompt lifecycle management and observability",
+      "Initialize, retrieve prompts, use for tracing, debugging, and observability"
+    ]
+  },
+  {
+    "query": "How does the citation handling work?",
+    "expected_answer": "The citation handler extracts and formats citations by: 1) Identifying citation markers [1], [2] in generated responses, 2) Mapping citations to source documents and specific chunks, 3) Extracting relevant text snippets that support claims, 4) Including metadata like source file, page numbers, and relevance scores, 5) Storing citation information in the database for tracking, and 6) Automatically adding citations based on content similarity when needed.",
+    "reference_contexts": [
+      "Citation handling using meta-data",
+      "Proper citation format with bracketed numbers",
+      "Source attribution and tracking"
+    ]
+  },
+  {
+    "query": "What is the conversation memory functionality?",
+    "expected_answer": "Conversation memory maintains context across interactions by: 1) Storing messages in PostgreSQL with session IDs, 2) Caching recent conversations in Redis for fast retrieval, 3) Limiting storage to configurable message counts (default 50), 4) Supporting TTL for automatic cleanup, 5) Providing session summaries and statistics, and 6) Enabling context-aware query enhancement and response generation.",
+    "reference_contexts": [
+      "Conversation Memory component",
+      "PostgreSQL persistence with Redis caching",
+      "Session-based context management"
+    ]
+  },
+  {
+    "query": "How does the system ensure quality and accuracy?",
+    "expected_answer": "Quality and accuracy are ensured through: 1) Multi-stage retrieval with initial search and re-ranking using cross-encoders, 2) Agent-based verification with research and QA specialists, 3) Contextual enhancement of both queries and documents, 4) Mandatory citation requirements for all claims, 5) Continuous evaluation using RAGAs metrics, 6) Observability and tracing for debugging issues, 7) Confidence scoring for retrieved documents, and 8) Fallback mechanisms when primary methods fail.",
+    "reference_contexts": [
+      "Re-ranking mechanism for better relevance",
+      "Agent verification and cross-referencing",
+      "RAGAs evaluation for quality metrics",
+      "Citation requirements for accuracy"
+    ]
+  }
+]

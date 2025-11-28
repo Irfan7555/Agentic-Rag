@@ -1,0 +1,74 @@
+# Core dependencies
+fastapi>=0.104.0
+uvicorn[standard]>=0.24.0
+pydantic>=2.0.0
+python-multipart
+python-jose[cryptography]
+passlib[bcrypt]
+python-dotenv
+
+# LlamaIndex and RAG
+llama-index>=0.9.0
+llama-index-vector-stores-postgres
+llama-index-embeddings-huggingface
+llama-index-llms-openai-like
+llama-index-callbacks-arize-phoenix
+
+# Document processing
+docling>=1.0.0
+pypdf
+python-magic
+tiktoken
+
+# Vector store and database
+psycopg2-binary
+pgvector
+sqlalchemy>=2.0.0
+asyncpg
+
+# CrewAI for agents
+crewai==0.177.0
+crewai-tools
+
+# Embeddings and ML
+sentence-transformers>=2.2.0
+torch --index-url https://download.pytorch.org/whl/cpu
+transformers>=4.35.0
+numpy>=1.24.0,<2.0.0
+
+# Arize Phoenix
+arize-phoenix>=2.0.0
+opentelemetry-api
+opentelemetry-sdk
+opentelemetry-instrumentation-fastapi
+
+# Evaluation
+ragas>=0.1.0
+langchain>=0.1.0
+langchain-community
+
+# Redis for caching
+redis>=5.0.0
+aioredis
+
+# HTTP and API
+httpx
+aiohttp
+requests
+
+# Utilities
+pandas
+scikit-learn
+matplotlib
+tqdm
+pyyaml
+marshmallow
+
+# Logging and monitoring
+loguru
+prometheus-client
+
+# Testing
+pytest
+pytest-asyncio
+pytest-cov
